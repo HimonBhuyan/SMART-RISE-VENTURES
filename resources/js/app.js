@@ -494,24 +494,51 @@ function initScrollRevealFallback() {
         '.section-header, .trust-item, .service-card, .showcase-card, .process-step, .faq-item, .info-card, .dark-card, .cta-dark-card, .cta-banner, .table-wrap'
     );
 
+    const revealElement = (el, observer) => {
+        el.classList.add('sr-visible');
+        el.classList.remove('sr-pending');
+        observer.unobserve(el);
+    };
+
     const observer = new IntersectionObserver(
         (entries) => {
             for (const entry of entries) {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('sr-visible');
-                    entry.target.classList.remove('sr-pending');
-                    observer.unobserve(entry.target);
+                    revealElement(entry.target, observer);
                 }
             }
         },
         { threshold: 0.08, rootMargin: '0px 0px -60px 0px' }
     );
 
+    const pendingSet = new Set();
     targets.forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (rect.top > window.innerHeight * 0.94) {
             el.classList.add('sr-pending');
+            pendingSet.add(el);
             observer.observe(el);
         }
     });
+
+    // Also reveal any pending element that was skipped past via fast scrollbar/anchor jumps.
+    let scrollTicking = false;
+    window.addEventListener(
+        'scroll',
+        () => {
+            if (scrollTicking || pendingSet.size === 0) return;
+            scrollTicking = true;
+            requestAnimationFrame(() => {
+                scrollTicking = false;
+                const cutoff = window.innerHeight * 0.94;
+                for (const el of pendingSet) {
+                    if (el.getBoundingClientRect().top <= cutoff) {
+                        revealElement(el, observer);
+                        pendingSet.delete(el);
+                    }
+                }
+            });
+        },
+        { passive: true }
+    );
 }
