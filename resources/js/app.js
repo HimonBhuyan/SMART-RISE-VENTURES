@@ -187,7 +187,11 @@ function initServiceCategoryFilter() {
             cards.forEach((card) => {
                 const match = category === 'all' || card.dataset.serviceCategory === category;
                 card.hidden = !match;
-                if (match) visibleCount += 1;
+                if (match) {
+                    visibleCount += 1;
+                    card.classList.remove('sr-pending');
+                    card.classList.add('sr-visible');
+                }
             });
 
             if (statusLive) {
@@ -459,14 +463,13 @@ function initOpsPortalEnhancements() {
 }
 
 /**
- * Fallback scroll-down reveal and reading progress for browsers lacking CSS Scroll-Driven Animations.
+ * Smooth staggered scroll-down reveal and scroll-progress indicator.
  */
 function initScrollRevealFallback() {
     if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         return;
     }
 
-    const supportsViewTimeline = CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
     const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()');
 
     if (!supportsScrollTimeline) {
@@ -483,12 +486,12 @@ function initScrollRevealFallback() {
         }
     }
 
-    if (supportsViewTimeline || typeof IntersectionObserver === 'undefined') {
+    if (typeof IntersectionObserver === 'undefined') {
         return;
     }
 
     const targets = document.querySelectorAll(
-        '.section-header, .service-card, .showcase-card, .process-step, .sla-proof-card, .faq-item, .info-card, .dark-card, .cta-dark-card, .cta-banner, .table-wrap'
+        '.section-header, .trust-item, .service-card, .showcase-card, .process-step, .faq-item, .info-card, .dark-card, .cta-dark-card, .cta-banner, .table-wrap'
     );
 
     const observer = new IntersectionObserver(
@@ -501,12 +504,12 @@ function initScrollRevealFallback() {
                 }
             }
         },
-        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        { threshold: 0.08, rootMargin: '0px 0px -60px 0px' }
     );
 
     targets.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top > window.innerHeight * 0.92) {
+        if (rect.top > window.innerHeight * 0.94) {
             el.classList.add('sr-pending');
             observer.observe(el);
         }
