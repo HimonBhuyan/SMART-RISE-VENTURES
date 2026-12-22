@@ -1,0 +1,514 @@
+// Progressive enhancement for browsers without native Popover API.
+if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js');
+}
+
+/**
+ * Responsive site navigation following Modern Web Guidance:
+ * - Single semantic <nav> landmark across narrow (popover) and wide (inline) modes.
+ * - Submenu is an inline disclosure when narrow and an anchored popover when wide.
+ */
+function initSiteNavbar() {
+    const header = document.querySelector('.site-header');
+    const inner = header?.querySelector('.header-inner');
+    const menu = document.getElementById('site-menu');
+    const trigger = header?.querySelector('.dropdown-trigger');
+    const submenu = document.getElementById('services-menu');
+    const parentLi = trigger?.closest('li');
+
+    if (!header || !inner || !menu) return;
+
+    let isWide = false;
+    let lastMeasuredWidth = 0;
+    let hoverPreview = false;
+
+    const positionWideSubmenuFallback = () => {
+        if (!trigger || !submenu || CSS.supports('position-area', 'block-end')) return;
+        const tRect = trigger.getBoundingClientRect();
+        const sRect = submenu.getBoundingClientRect();
+        let top = tRect.bottom + 8;
+        if (top + sRect.height > window.innerHeight && tRect.top - sRect.height - 8 > 0) {
+            top = tRect.top - sRect.height - 8;
+        }
+        const left = Math.max(8, Math.min(tRect.left, window.innerWidth - sRect.width - 8));
+        submenu.style.top = `${top}px`;
+        submenu.style.left = `${left}px`;
+    };
+
+    const syncLayout = (forceMeasure = false) => {
+        const currentWidth = header.clientWidth;
+        if (!forceMeasure && !isWide && currentWidth <= lastMeasuredWidth) {
+            return;
+        }
+        lastMeasuredWidth = currentWidth;
+
+        const wasMenuOpen = !isWide && menu.matches(':popover-open');
+
+        header.classList.add('is-measuring');
+        header.classList.add('is-wide');
+        menu.removeAttribute('popover');
+
+        if (submenu) {
+            submenu.removeAttribute('popover');
+            submenu.hidden = true;
+        }
+
+        const fitsInline = inner.scrollWidth <= inner.clientWidth + 2;
+        isWide = fitsInline;
+
+        if (fitsInline) {
+            if (submenu) {
+                submenu.setAttribute('popover', 'auto');
+                submenu.hidden = false;
+            }
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        } else {
+            header.classList.remove('is-wide');
+            menu.setAttribute('popover', 'auto');
+            if (submenu) {
+                submenu.removeAttribute('popover');
+                submenu.hidden = true;
+            }
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            if (wasMenuOpen) {
+                try {
+                    menu.showPopover();
+                } catch {
+                    // Ignore if polyfill not yet initialized
+                }
+            }
+        }
+
+        requestAnimationFrame(() => {
+            header.classList.remove('is-measuring');
+        });
+    };
+
+    if (trigger && submenu) {
+        trigger.addEventListener('click', (event) => {
+            if (isWide) {
+                if (hoverPreview) {
+                    hoverPreview = false;
+                    event.preventDefault();
+                }
+                return;
+            }
+            event.preventDefault();
+            const willOpen = submenu.hidden;
+            submenu.hidden = !willOpen;
+            trigger.setAttribute('aria-expanded', String(willOpen));
+        });
+
+        submenu.addEventListener('toggle', (event) => {
+            if (!isWide) return;
+            const open = event.newState === 'open';
+            trigger.setAttribute('aria-expanded', String(open));
+            if (open) {
+                positionWideSubmenuFallback();
+            } else {
+                hoverPreview = false;
+            }
+        });
+
+        if (parentLi) {
+            parentLi.addEventListener('pointerenter', (event) => {
+                if (!isWide || event.pointerType === 'touch') return;
+                if (!window.matchMedia('(hover: hover)').matches) return;
+                if (!submenu.matches(':popover-open')) {
+                    hoverPreview = true;
+                    try {
+                        submenu.showPopover({ source: trigger });
+                    } catch {
+                        // Ignore
+                    }
+                }
+            });
+
+            parentLi.addEventListener('pointerleave', (event) => {
+                if (!isWide || event.pointerType === 'touch') return;
+                if (hoverPreview && submenu.matches(':popover-open')) {
+                    hoverPreview = false;
+                    try {
+                        submenu.hidePopover();
+                    } catch {
+                        // Ignore
+                    }
+                }
+            });
+
+            parentLi.addEventListener('focusout', (event) => {
+                if (!isWide) return;
+                if (event.relatedTarget && !parentLi.contains(event.relatedTarget)) {
+                    if (submenu.matches(':popover-open')) {
+                        try {
+                            submenu.hidePopover();
+                        } catch {
+                            // Ignore
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    syncLayout(true);
+
+    if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => syncLayout(false));
+        ro.observe(header);
+        ro.observe(menu);
+    }
+}
+
+/**
+ * Interactive category filtering on Home page 9-services showcase.
+ */
+function initServiceCategoryFilter() {
+    const filterGroup = document.querySelector('[data-service-filter-group]');
+    const grid = document.querySelector('[data-service-grid]');
+    const statusLive = document.getElementById('service-filter-status');
+
+    if (!filterGroup || !grid) return;
+
+    const buttons = Array.from(filterGroup.querySelectorAll('[data-category-filter]'));
+    const cards = Array.from(grid.querySelectorAll('[data-service-category]'));
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const category = btn.dataset.categoryFilter || 'all';
+
+            buttons.forEach((b) => {
+                const active = b === btn;
+                b.setAttribute('aria-pressed', String(active));
+                b.classList.toggle('is-active', active);
+            });
+
+            let visibleCount = 0;
+            cards.forEach((card) => {
+                const match = category === 'all' || card.dataset.serviceCategory === category;
+                card.hidden = !match;
+                if (match) visibleCount += 1;
+            });
+
+            if (statusLive) {
+                statusLive.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'service' : 'services'}${category === 'all' ? '' : ` in ${category}`}.`;
+            }
+        });
+    });
+}
+
+/**
+ * Accessible form validation sync (:user-invalid + aria-invalid + polite live announcer).
+ */
+function initAccessibleFormValidation() {
+    const forms = document.querySelectorAll('form[data-validate-after-interaction]');
+    if (!forms.length) return;
+
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+
+    let announceTimer;
+    let announcedField;
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+    const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+    const dirtyState = new WeakMap();
+
+    const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '')
+            .split(/\s+/)
+            .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+    };
+
+    const spokenText = (node) => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+        copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => n.replaceWith(`${n.getAttribute('aria-label')}: `));
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+    };
+
+    const announceError = (el) => {
+        const error = document.getElementById(el.dataset.error);
+        if (!error) return;
+        const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announcedField = el;
+        announceTimer = setTimeout(() => {
+            announcer.textContent = label + spokenText(error);
+        }, 500);
+    };
+
+    const syncAria = (el, announce = false) => {
+        if (!el.matches?.('input, select, textarea')) return;
+        const invalid = supportsUserInvalid
+            ? el.matches(':user-invalid')
+            : el.classList.contains('user-invalid-fallback');
+
+        if (invalid) {
+            if (announce && !announced.has(el)) {
+                announceError(el);
+                announced.add(el);
+            }
+            el.setAttribute('aria-invalid', 'true');
+            linkError(el, true);
+            flagged.add(el);
+        } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+            el.setAttribute('aria-invalid', 'false');
+            linkError(el, false);
+            flagged.delete(el);
+            announced.delete(el);
+            if (announcedField === el) {
+                clearTimeout(announceTimer);
+                announcer.textContent = '';
+            }
+        }
+    };
+
+    forms.forEach((form) => {
+        form.querySelectorAll('input, select, textarea').forEach((el) => syncAria(el));
+
+        form.addEventListener('blur', (e) => {
+            const input = e.target;
+            if (!supportsUserInvalid && input.checkValidity) {
+                const state = dirtyState.get(input) || { hasInteracted: false, hasBlurred: false };
+                state.hasBlurred = true;
+                dirtyState.set(input, state);
+                if (state.hasInteracted) {
+                    const valid = input.validity.valid;
+                    input.classList.toggle('user-invalid-fallback', !valid);
+                    input.classList.toggle('user-valid-fallback', valid);
+                }
+            }
+            syncAria(input, true);
+        }, true);
+
+        form.addEventListener('input', (e) => {
+            const input = e.target;
+            if (!supportsUserInvalid && input.checkValidity) {
+                const state = dirtyState.get(input) || { hasInteracted: false, hasBlurred: false };
+                state.hasInteracted = true;
+                dirtyState.set(input, state);
+                if (state.hasBlurred) {
+                    const valid = input.validity.valid;
+                    input.classList.toggle('user-invalid-fallback', !valid);
+                    input.classList.toggle('user-valid-fallback', valid);
+                }
+            }
+            if (input.hasAttribute('aria-invalid')) syncAria(input);
+        });
+
+        form.addEventListener('change', (e) => syncAria(e.target, true), true);
+
+        form.addEventListener('invalid', (e) => {
+            const input = e.target;
+            if (!supportsUserInvalid) {
+                dirtyState.set(input, { hasInteracted: true, hasBlurred: true });
+                input.classList.add('user-invalid-fallback');
+                input.classList.remove('user-valid-fallback');
+            }
+            announced.add(input);
+            syncAria(input);
+        }, true);
+
+        form.addEventListener('submit', (e) => {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                const firstInvalid = form.querySelector(':invalid');
+                firstInvalid?.focus();
+            }
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initSiteNavbar();
+    initServiceCategoryFilter();
+    initAccessibleFormValidation();
+    initScrollRevealFallback();
+    initMetricCounters();
+    initFaqAccordion();
+    initOpsPortalEnhancements();
+});
+
+/**
+ * Smoothly animate SLA metric counters once scrolled into view (honoring reduced motion).
+ */
+function initMetricCounters() {
+    const counters = document.querySelectorAll('[data-count-to]');
+    if (!counters.length) return;
+
+    const prefersReduced = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+    const formatNumber = (val, decimals, suffix, prefix) => {
+        const numText = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
+        return `${prefix}${numText}${suffix}`;
+    };
+
+    const runCounter = (el) => {
+        const target = Number.parseFloat(el.dataset.countTo || '0');
+        const decimals = Number.parseInt(el.dataset.countDecimals || '0', 10);
+        const suffix = el.dataset.countSuffix || '';
+        const prefix = el.dataset.countPrefix || '';
+
+        if (prefersReduced || Number.isNaN(target)) {
+            el.textContent = formatNumber(target, decimals, suffix, prefix);
+            return;
+        }
+
+        const duration = 900;
+        const start = performance.now();
+
+        const step = (now) => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - (1 - progress) ** 3;
+            el.textContent = formatNumber(target * eased, decimals, suffix, prefix);
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            } else {
+                el.textContent = formatNumber(target, decimals, suffix, prefix);
+            }
+        };
+
+        requestAnimationFrame(step);
+    };
+
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+        counters.forEach(runCounter);
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    runCounter(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            }
+        },
+        { threshold: 0.3 }
+    );
+
+    counters.forEach((el) => observer.observe(el));
+}
+
+/**
+ * Accessible FAQ disclosure accordion using aria-expanded and hidden panels.
+ */
+function initFaqAccordion() {
+    const triggers = document.querySelectorAll('.faq-trigger[aria-controls]');
+    if (!triggers.length) return;
+
+    triggers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const panelId = btn.getAttribute('aria-controls');
+            const panel = panelId ? document.getElementById(panelId) : null;
+            if (!panel) return;
+
+            const willOpen = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', String(willOpen));
+            panel.hidden = !willOpen;
+        });
+    });
+}
+
+/**
+ * Operations Portal enhancements: accessible password toggle & native <dialog> delete confirmation.
+ */
+function initOpsPortalEnhancements() {
+    const toggleBtn = document.querySelector('[data-password-toggle]');
+    const passwordInput = document.getElementById('passcode');
+    if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', () => {
+            const willShow = passwordInput.type === 'password';
+            passwordInput.type = willShow ? 'text' : 'password';
+            toggleBtn.setAttribute('aria-pressed', String(willShow));
+            toggleBtn.textContent = willShow ? 'Hide' : 'Show';
+            toggleBtn.setAttribute('aria-label', willShow ? 'Hide passcode' : 'Show passcode');
+        });
+    }
+
+    const deleteDialog = document.getElementById('delete-inquiry-dialog');
+    const deleteForm = document.getElementById('delete-inquiry-form');
+    const deleteTargetLabel = document.getElementById('delete-inquiry-target');
+    const cancelDeleteBtn = document.getElementById('cancel-delete-inquiry');
+
+    if (deleteDialog && deleteForm) {
+        document.querySelectorAll('[data-delete-inquiry]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                deleteForm.setAttribute('action', btn.dataset.deleteUrl || '');
+                if (deleteTargetLabel) {
+                    deleteTargetLabel.textContent = btn.dataset.deleteLabel || 'this inquiry';
+                }
+                deleteDialog.showModal();
+            });
+        });
+
+        cancelDeleteBtn?.addEventListener('click', () => {
+            deleteDialog.close();
+        });
+    }
+}
+
+/**
+ * Fallback scroll-down reveal and reading progress for browsers lacking CSS Scroll-Driven Animations.
+ */
+function initScrollRevealFallback() {
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        return;
+    }
+
+    const supportsViewTimeline = CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+    const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()');
+
+    if (!supportsScrollTimeline) {
+        const progressBar = document.querySelector('.scroll-progress');
+        if (progressBar) {
+            const updateProgress = () => {
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+                progressBar.style.transform = `scaleX(${ratio})`;
+            };
+            updateProgress();
+            window.addEventListener('scroll', updateProgress, { passive: true });
+            window.addEventListener('resize', updateProgress, { passive: true });
+        }
+    }
+
+    if (supportsViewTimeline || typeof IntersectionObserver === 'undefined') {
+        return;
+    }
+
+    const targets = document.querySelectorAll(
+        '.section-header, .service-card, .showcase-card, .process-step, .sla-proof-card, .faq-item, .info-card, .dark-card, .cta-dark-card, .cta-banner, .table-wrap'
+    );
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('sr-visible');
+                    entry.target.classList.remove('sr-pending');
+                    observer.unobserve(entry.target);
+                }
+            }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    targets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.92) {
+            el.classList.add('sr-pending');
+            observer.observe(el);
+        }
+    });
+}
