@@ -15,10 +15,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->report(function (Throwable $e): void {
-            if (getenv('VERCEL')) {
-                error_log('SRV_ERR: '.$e::class.' | '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine());
+        $exceptions->report(function (Throwable $e): bool {
+            if (app()->isProduction() || getenv('VERCEL') || isset($_SERVER['VERCEL'])) {
+                $prev = $e->getPrevious();
+                $detail = $e::class.' | '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine();
+
+                if ($prev !== null) {
+                    $detail .= ' || PREV: '.$prev::class.' | '.$prev->getMessage().' @ '.$prev->getFile().':'.$prev->getLine();
+                }
+
+                error_log('SRV_ERR: '.$detail);
+
+                return false;
             }
+
+            return true;
         });
 
         $exceptions->shouldRenderJsonWhen(
