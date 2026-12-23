@@ -36,5 +36,5 @@ return [
             'appointed' => '29/06/2026',
         ],
     ],
-    'admin_passcode' => env('SRV_ADMIN_PASSCODE', 'SRV@2026'),
+    'admin_passcode' => trim((string) env('SRV_ADMIN_PASSCODE', 'SRV@2026')) ?: 'SRV@2026',
 ];
