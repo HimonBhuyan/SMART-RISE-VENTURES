@@ -333,6 +333,8 @@ function initAccessibleFormValidation() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    initLandingLoader();
+    initPageChangeLoader();
     initSiteNavbar();
     initServiceCategoryFilter();
     initAccessibleFormValidation();
@@ -341,6 +343,134 @@ document.addEventListener('DOMContentLoaded', () => {
     initFaqAccordion();
     initOpsPortalEnhancements();
 });
+
+/**
+ * Branded landing loading screen on initial visit or reload of the homepage.
+ */
+function initLandingLoader() {
+    const loader = document.getElementById('landing-loader');
+    if (!loader) return;
+
+    try {
+        sessionStorage.setItem('srv_landing_seen', '1');
+    } catch {
+        // Ignore storage errors in restricted contexts
+    }
+
+    if (document.documentElement.dataset.srvSkipLoader === '1') {
+        loader.hidden = true;
+        return;
+    }
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const minVisibleMs = prefersReduced ? 120 : 550;
+    const maxTimeoutMs = 2200;
+    const startedAt = performance.now();
+    let dismissed = false;
+
+    const finalizeHide = () => {
+        loader.hidden = true;
+    };
+
+    const dismiss = () => {
+        if (dismissed) return;
+        dismissed = true;
+        loader.classList.add('is-leaving');
+
+        const animations = typeof loader.getAnimations === 'function' ? loader.getAnimations() : [];
+        if (animations.length === 0) {
+            finalizeHide();
+            return;
+        }
+
+        const onEnd = () => {
+            loader.removeEventListener('transitionend', onEnd);
+            finalizeHide();
+        };
+        loader.addEventListener('transitionend', onEnd);
+        setTimeout(finalizeHide, 450);
+    };
+
+    const scheduleDismiss = () => {
+        const elapsed = performance.now() - startedAt;
+        const remaining = Math.max(0, minVisibleMs - elapsed);
+        setTimeout(dismiss, remaining);
+    };
+
+    if (document.readyState === 'complete') {
+        scheduleDismiss();
+    } else {
+        window.addEventListener('load', scheduleDismiss, { once: true });
+    }
+
+    setTimeout(dismiss, maxTimeoutMs);
+}
+
+/**
+ * Simple top progress bar + compact pill shown when clicking internal page links or submitting valid forms.
+ */
+function initPageChangeLoader() {
+    const pageLoader = document.getElementById('page-loader');
+    if (!pageLoader) return;
+
+    let safetyTimer;
+
+    const showLoader = () => {
+        pageLoader.hidden = false;
+        clearTimeout(safetyTimer);
+        safetyTimer = setTimeout(hideLoader, 10000);
+    };
+
+    const hideLoader = () => {
+        clearTimeout(safetyTimer);
+        pageLoader.hidden = true;
+    };
+
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const link = event.target.closest?.('a[href]');
+        if (!link) return;
+        if (link.hasAttribute('download') || link.dataset.noLoader !== undefined) return;
+        if (link.target && link.target !== '_self') return;
+
+        const rawHref = link.getAttribute('href') || '';
+        if (rawHref === '' || rawHref.startsWith('#')) return;
+
+        let targetUrl;
+        try {
+            targetUrl = new URL(link.href, window.location.href);
+        } catch {
+            return;
+        }
+
+        if (targetUrl.origin !== window.location.origin) return;
+        if (targetUrl.protocol !== 'http:' && targetUrl.protocol !== 'https:') return;
+
+        const isSamePageHash =
+            targetUrl.pathname === window.location.pathname &&
+            targetUrl.search === window.location.search &&
+            targetUrl.hash !== '';
+        if (isSamePageHash) return;
+
+        showLoader();
+    });
+
+    document.addEventListener('submit', (event) => {
+        if (event.defaultPrevented) return;
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        if (form.target && form.target !== '_self') return;
+        if (form.dataset.noLoader !== undefined) return;
+        if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+
+        showLoader();
+    });
+
+    window.addEventListener('pageshow', hideLoader);
+    window.addEventListener('pagehide', hideLoader);
+}
 
 /**
  * Smoothly animate SLA metric counters once scrolled into view (honoring reduced motion).

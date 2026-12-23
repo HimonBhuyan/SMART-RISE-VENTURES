@@ -25,6 +25,7 @@ class SrvWebsiteTest extends TestCase
         $response->assertOk()
             ->assertSee('SMART RISE VENTURES')
             ->assertSee('U43303HR2026PTC147202')
+            ->assertSee('Soft Service Audit')
             ->assertSee('Integrated Facility Management')
             ->assertSee('Housekeeping Services')
             ->assertSee('Security Services')
@@ -68,11 +69,13 @@ class SrvWebsiteTest extends TestCase
     {
         $this->get(route('about'))
             ->assertOk()
-            ->assertSee('U43303HR2026PTC147202')
-            ->assertSee('Balvinder')
-            ->assertSee('08761724')
-            ->assertSee('Sunil Kumar')
-            ->assertSee('11796179');
+            ->assertDontSee('Ministry of Corporate Affairs (MCA) Registration Profile')
+            ->assertSee('srv.facility2026@gmail.com')
+            ->assertSee('Delhi-NCR, Northern India')
+            ->assertSee('Mrs. Preeti Bhuker')
+            ->assertSee('8708289312')
+            ->assertSee('Mr. Sunil Gahlot')
+            ->assertSee('8178408753');
     }
 
     public function test_quote_inquiry_submission_validates_and_persists(): void
@@ -117,12 +120,12 @@ class SrvWebsiteTest extends TestCase
 
         $this->patch(route('admin.inquiries.update', $inquiry), [
             'status' => 'quoted',
-            'assigned_lead' => 'Sunil Kumar (Director)',
+            'assigned_lead' => 'Mr. Sunil Gahlot (Director)',
             'admin_notes' => 'Commercial BOQ emailed.',
         ])->assertRedirect();
 
         $this->assertSame('quoted', $inquiry->fresh()->status);
-        $this->assertSame('Sunil Kumar (Director)', $inquiry->fresh()->assigned_lead);
+        $this->assertSame('Mr. Sunil Gahlot (Director)', $inquiry->fresh()->assigned_lead);
         $this->assertSame('Commercial BOQ emailed.', $inquiry->fresh()->admin_notes);
 
         $this->get(route('admin.inquiries.index', ['q' => 'Aravalli']))
@@ -136,5 +139,18 @@ class SrvWebsiteTest extends TestCase
         $this->delete(route('admin.inquiries.destroy', $inquiry))
             ->assertRedirect();
         $this->assertDatabaseMissing('quote_inquiries', ['id' => $inquiry->id]);
+    }
+
+    public function test_landing_and_page_loaders_render_on_expected_routes(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="landing-loader"', false)
+            ->assertSee('id="page-loader"', false);
+
+        $this->get(route('services.index'))
+            ->assertOk()
+            ->assertDontSee('id="landing-loader"', false)
+            ->assertSee('id="page-loader"', false);
     }
 }
