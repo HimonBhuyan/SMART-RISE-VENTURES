@@ -3087,3 +3087,281 @@
         }
     }
 }
+
+
+/* =========================================================================
+   Contact Page Right Column: Corporate Desk & Onboarding Timeline
+   ========================================================================= */
+@layer components {
+    .contact-aside {
+        display: grid;
+        gap: 1.35rem;
+        align-content: start;
+    }
+
+    .contact-desk-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+    }
+
+    .contact-desk-header {
+        background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+        color: var(--text-on-dark);
+        padding: 1.5rem 1.55rem 1.35rem;
+        border-block-end: 3px solid var(--gold-400);
+    }
+
+    .contact-desk-header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .contact-sla-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #dcfce7;
+        background: rgb(21 128 61 / 0.28);
+        border: 1px solid rgb(74 222 128 / 0.35);
+        padding: 0.22rem 0.65rem;
+        border-radius: var(--radius-pill);
+    }
+
+    .contact-sla-dot {
+        inline-size: 7px;
+        block-size: 7px;
+        border-radius: 50%;
+        background: #4ade80;
+    }
+
+    .contact-desk-header h2 {
+        font-size: 1.15rem;
+        line-height: 1.35;
+        margin-block: 0.8rem 0.4rem;
+        color: var(--text-on-dark);
+        letter-spacing: 0.01em;
+    }
+
+    .contact-desk-header p {
+        font-size: 0.88rem;
+        color: var(--text-on-dark-muted);
+    }
+
+    .contact-desk-body {
+        padding: 1.35rem 1.55rem 1.5rem;
+        display: grid;
+        gap: 1.15rem;
+    }
+
+    .contact-channel-tile {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.85rem 1rem;
+        background: var(--royal-100);
+        border: 1px solid rgb(27 87 186 / 0.22);
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        color: var(--navy-950);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .contact-channel-tile:hover {
+        transform: translateY(-1px);
+        border-color: var(--royal-600);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .contact-channel-icon {
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: var(--radius-sm);
+        background: var(--navy-900);
+        color: var(--gold-400);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    .contact-channel-meta {
+        display: grid;
+        min-inline-size: 0;
+    }
+
+    .contact-channel-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+    }
+
+    .contact-channel-value {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--royal-700);
+        overflow-wrap: anywhere;
+    }
+
+    .contact-channel-arrow {
+        margin-inline-start: auto;
+        font-weight: 800;
+        color: var(--royal-700);
+    }
+
+    .contact-section-label {
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        margin-block-end: 0.55rem;
+    }
+
+    .contact-directors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .contact-director-card {
+        display: grid;
+        gap: 0.2rem;
+        padding: 0.85rem 0.95rem;
+        background: var(--surface-page);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .contact-director-card:hover {
+        border-color: var(--gold-500);
+        background: var(--gold-100);
+    }
+
+    .contact-director-name {
+        font-size: 0.93rem;
+        font-weight: 800;
+        color: var(--navy-950);
+    }
+
+    .contact-director-role {
+        font-size: 0.77rem;
+        color: var(--text-muted);
+        margin-block-end: 0.35rem;
+    }
+
+    .contact-director-phone {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--royal-700);
+    }
+
+    .contact-office-meta {
+        margin: 0;
+        padding-block-start: 1rem;
+        border-block-start: 1px solid var(--border-subtle);
+        display: grid;
+        gap: 0.85rem;
+    }
+
+    .contact-office-meta dt {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-block-end: 0.2rem;
+    }
+
+    .contact-office-meta dd {
+        margin: 0;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .contact-office-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .contact-coverage-pill {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: var(--gold-100);
+        color: var(--gold-700);
+        border: 1px solid rgb(198 146 36 / 0.35);
+        padding: 0.15rem 0.55rem;
+        border-radius: var(--radius-pill);
+    }
+
+    .contact-timeline-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.4rem 1.55rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .contact-timeline-head h3 {
+        font-size: 1.12rem;
+        color: var(--navy-950);
+        margin-block: 0.55rem 1.1rem;
+    }
+
+    .contact-timeline-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.95rem;
+    }
+
+    .contact-timeline-list li {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 0.85rem;
+        align-items: start;
+    }
+
+    .contact-step-num {
+        inline-size: 34px;
+        block-size: 34px;
+        border-radius: var(--radius-sm);
+        background: var(--navy-900);
+        color: var(--gold-400);
+        font-size: 0.8rem;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+    }
+
+    .contact-timeline-list strong {
+        display: block;
+        font-size: 0.92rem;
+        color: var(--navy-950);
+        margin-block-end: 0.15rem;
+    }
+
+    .contact-timeline-list p {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+    }
+}
