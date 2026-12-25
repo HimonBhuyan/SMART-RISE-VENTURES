@@ -17,7 +17,7 @@
 
                     <div style="margin-block-start:2rem;padding-block-start:1.25rem;border-block-start:1px solid rgb(255 255 255 / 0.14);font-size:0.86rem;color:var(--text-on-dark-muted);">
                         <div><strong style="color:var(--gold-400);">CIN:</strong> {{ config('company.cin') }}</div>
-                        <div style="margin-block-start:0.25rem;"><strong style="color:var(--gold-400);">Directors:</strong> Balvinder &amp; Sunil Kumar</div>
+                        <div style="margin-block-start:0.25rem;"><strong style="color:var(--gold-400);">Directors:</strong> Mrs. Preeti Bhuker &amp; Mr. Sunil Gahlot</div>
                     </div>
                 </div>
 

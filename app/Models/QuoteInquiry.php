@@ -14,8 +14,8 @@ class QuoteInquiry extends Model
     ];
 
     public const LEADS = [
-        'Balvinder (Director)',
-        'Sunil Kumar (Director)',
+        'Mrs. Preeti Bhuker (Director)',
+        'Mr. Sunil Gahlot (Director)',
         'Field Operations Lead',
     ];
 

@@ -1,5 +1,33 @@
 @layer reset, tokens, base, layout, components, utilities;
 
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+@property --arc-start {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --arc-end {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --progress-dash-animation {
+    syntax: "*";
+    inherits: false;
+    initial-value: , srv-progress-dash 3s ease-in-out infinite;
+}
+
 @layer tokens {
     :root {
         --navy-950: #071326;
@@ -2240,7 +2268,253 @@
             display: none;
         }
     }
+
+    /* Native Indeterminate Spinner (Modern Web Guidance) */
+    progress.loading-spinner:indeterminate::-webkit-progress-bar {
+        display: none;
+        background: none;
+    }
+
+    progress.loading-spinner:indeterminate::-webkit-progress-value {
+        display: none;
+        background: none;
+    }
+
+    progress.loading-spinner:indeterminate::-moz-progress-bar {
+        display: none;
+        background: none;
+    }
+
+    progress.loading-spinner:indeterminate {
+        --_from: calc(90deg + var(--arc-start, 0deg));
+        --_to: calc(90deg + var(--arc-end, 158deg));
+        --size: 40px;
+        --thickness: 3px;
+        --spinner-color: var(--gold-400);
+        --track-color: rgb(255 255 255 / 0.16);
+        --spinner-duration: 1.35s;
+        --_used-spinner-duration: var(--spinner-duration);
+
+        position: relative;
+        display: block;
+        inline-size: var(--size);
+        block-size: var(--size);
+        border-radius: 50%;
+        appearance: none;
+        background: conic-gradient(
+                from var(--_from),
+                var(--spinner-color) calc(var(--_to) - var(--_from)),
+                transparent 0
+            )
+            var(--track-color);
+        animation:
+            srv-progress-spin var(--_used-spinner-duration) linear infinite
+            var(--progress-dash-animation, );
+    }
+
+    @supports (background-clip: border-area) {
+        progress.loading-spinner:indeterminate {
+            background-clip: border-area;
+            border: var(--thickness) solid transparent;
+            background-origin: border-box;
+        }
+    }
+
+    @supports not (background-clip: border-area) {
+        progress.loading-spinner:indeterminate {
+            --clip-boundary: calc(100% - var(--thickness));
+            mask-image: radial-gradient(
+                farthest-side,
+                transparent var(--clip-boundary),
+                black var(--clip-boundary)
+            );
+            border: 0;
+        }
+    }
+
+    progress.loading-spinner.loading-spinner-sm:indeterminate {
+        --size: 18px;
+        --thickness: 2.5px;
+    }
+
+    @media (forced-colors: active) {
+        progress.loading-spinner:indeterminate {
+            forced-color-adjust: none;
+            --spinner-color: CanvasText;
+            --track-color: Canvas;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        progress.loading-spinner:indeterminate {
+            --_used-spinner-duration: 6s;
+            --progress-dash-animation: ;
+            --arc-end: 158deg;
+        }
+    }
+
+    @keyframes srv-progress-spin {
+        to {
+            rotate: 1turn;
+        }
+    }
+
+    @keyframes srv-progress-dash {
+        from {
+            --arc-start: 0deg;
+            --arc-end: 3deg;
+        }
+        50% {
+            --arc-start: 100deg;
+            --arc-end: 358deg;
+        }
+        to {
+            --arc-start: 360deg;
+            --arc-end: 363deg;
+        }
+    }
+
+    /* Branded Landing Loading Screen */
+    html[data-srv-skip-loader="1"] .landing-loader {
+        display: none;
+    }
+
+    .landing-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background:
+            radial-gradient(circle at 80% 20%, rgb(27 87 186 / 0.34), transparent 46%),
+            radial-gradient(circle at 18% 82%, rgb(198 146 36 / 0.16), transparent 44%),
+            linear-gradient(145deg, var(--navy-950) 0%, var(--navy-900) 62%, #102a56 100%);
+        color: #ffffff;
+        opacity: 1;
+        transition: opacity 0.34s ease, visibility 0.34s ease;
+    }
+
+    .landing-loader.is-leaving {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .landing-loader-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.65rem;
+    }
+
+    .landing-loader-logo-wrap {
+        padding: 0.7rem 1.15rem;
+        border-radius: var(--radius-md);
+        background: #ffffff;
+        border: 1px solid rgb(224 179 76 / 0.55);
+        box-shadow: var(--shadow-lg);
+        margin-block-end: 0.35rem;
+    }
+
+    .landing-loader-logo-wrap img {
+        block-size: clamp(2.6rem, 6vw, 3.35rem);
+        inline-size: auto;
+        object-fit: contain;
+    }
+
+    .landing-loader-brand {
+        font-size: clamp(1rem, 2.5vw, 1.2rem);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #ffffff;
+    }
+
+    .landing-loader-sub {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold-400);
+        margin-block-end: 0.45rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .landing-loader {
+            transition: opacity 0.15s ease, visibility 0.15s ease;
+        }
+    }
+
+    /* Simple Page-Change Loading Bar + Subtle Pill */
+    .page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+    }
+
+    .page-loader-bar {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        block-size: 3px;
+        overflow: hidden;
+        background: rgb(12 31 61 / 0.25);
+    }
+
+    .page-loader-bar::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: 42%;
+        background: linear-gradient(90deg, transparent, var(--gold-400) 45%, var(--royal-600) 85%, transparent);
+        transform: translateX(-100%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .page-loader:not([hidden]) .page-loader-bar::before {
+            animation: srv-page-bar 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .page-loader-bar::before {
+            inline-size: 100%;
+            transform: none;
+            background: var(--gold-400);
+        }
+    }
+
+    @keyframes srv-page-bar {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(340%);
+        }
+    }
+
+    .page-loader-pill {
+        position: fixed;
+        inset-block-end: 1.25rem;
+        inset-inline-end: 1.25rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.5rem 0.9rem;
+        border-radius: var(--radius-pill);
+        background: rgb(7 19 38 / 0.92);
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 700;
+        border: 1px solid rgb(224 179 76 / 0.45);
+        box-shadow: var(--shadow-lg);
+        backdrop-filter: blur(8px);
+    }
 }
+
 
 /* =========================================================================
    Full-Fledged Admin Panel Shell & Components

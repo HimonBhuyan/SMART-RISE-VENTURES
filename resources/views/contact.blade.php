@@ -242,6 +242,12 @@
                             <strong>Email:</strong>
                             <a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a>
                         </li>
+                        @foreach(config('company.directors') as $director)
+                            <li>
+                                <strong>Phone ({{ $director['name'] }}):</strong>
+                                <a href="tel:{{ $director['phone_href'] }}">{{ $director['phone'] }}</a>
+                            </li>
+                        @endforeach
                         <li>
                             <strong>Registered Office:</strong>
                             <span>{{ config('company.address') }}</span>

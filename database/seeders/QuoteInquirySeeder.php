@@ -23,7 +23,7 @@ class QuoteInquirySeeder extends Seeder
                 'timeline' => 'Immediate (Within 15 days)',
                 'message' => 'Looking for a single-window IFM partner for our Tower B operations on Sohna Road including BMS operators and night-shift guarding.',
                 'status' => 'site_visit_scheduled',
-                'assigned_lead' => 'Balvinder (Director)',
+                'assigned_lead' => 'Mrs. Preeti Bhuker (Director)',
                 'admin_notes' => 'Site survey scheduled with Operations Lead for Thursday 11:00 AM.',
             ],
             [
@@ -39,7 +39,7 @@ class QuoteInquirySeeder extends Seeder
                 'timeline' => 'Within 30 days',
                 'message' => 'Need monthly AMC proposal for 18 housekeeping associates, clubhouse pre-festive deep cleaning, and 4-acre lawn maintenance.',
                 'status' => 'reviewed',
-                'assigned_lead' => 'Sunil Kumar (Director)',
+                'assigned_lead' => 'Mr. Sunil Gahlot (Director)',
                 'admin_notes' => 'BOQ prepared for horticulture + housekeeping shift matrix.',
             ],
         ];

@@ -281,7 +281,7 @@
                 </article>
                 <article class="process-step">
                     <span class="process-step-num">02</span>
-                    <h3>Custom BOQ &amp; SLA Matrix</h3>
+                    <h3>Soft Service Audit</h3>
                     <p style="font-size:0.91rem;color:var(--text-secondary);margin-block-start:0.45rem;">
                         Itemized manpower, machinery, chemical kit, and statutory cost proposal aligned with your budget.
                     </p>
