@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreQuoteInquiryRequest;
+use App\Mail\NewQuoteInquiryMail;
 use App\Models\QuoteInquiry;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -64,6 +66,15 @@ class InquiryController extends Controller
             'message' => $request->validated('message'),
             'status' => 'new',
         ]);
+
+        try {
+            $officialEmail = (string) config('company.email');
+            if ($officialEmail !== '') {
+                Mail::to($officialEmail)->send(new NewQuoteInquiryMail($inquiry));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->route('contact.confirmation', ['referenceCode' => $inquiry->reference_code]);
     }
