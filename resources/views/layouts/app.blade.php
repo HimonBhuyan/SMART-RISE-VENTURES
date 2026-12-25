@@ -6,45 +6,8 @@
     <title>@yield('title', config('company.short_name') . ' | Integrated Facility Management')</title>
     <meta name="description" content="@yield('meta_description', config('company.legal_name') . ' delivers Integrated Facility Management, Housekeeping, Security, Technical Maintenance, Pantry, Front Office, Deep Cleaning, Horticulture & Manpower Solutions across Gurugram & Delhi-NCR.')">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="expect" href="#main-content" blocking="render">
-    @if(request()->routeIs('home'))
-        <noscript><style>.landing-loader{display:none !important;}</style></noscript>
-        <script>
-            (function () {
-                try {
-                    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-                    var navType = nav ? nav.type : 'navigate';
-                    var seen = sessionStorage.getItem('srv_landing_seen') === '1';
-                    if (navType === 'back_forward' || (seen && navType !== 'reload')) {
-                        document.documentElement.dataset.srvSkipLoader = '1';
-                    }
-                } catch (e) {}
-            })();
-        </script>
-    @endif
 </head>
 <body>
-    @if(request()->routeIs('home'))
-        <div id="landing-loader" class="landing-loader" role="status" aria-live="polite" aria-label="Loading Smart Rise Ventures">
-            <div class="landing-loader-card">
-                <div class="landing-loader-logo-wrap">
-                    <img src="{{ asset('images/srv-logo.png') }}" alt="Smart Rise Ventures logo" width="160" height="68" decoding="sync" fetchpriority="high">
-                </div>
-                <p class="landing-loader-brand">SMART RISE VENTURES</p>
-                <p class="landing-loader-sub">Facility Management Pvt. Ltd.</p>
-                <progress class="loading-spinner" aria-label="Loading application"></progress>
-            </div>
-        </div>
-    @endif
-
-    <div id="page-loader" class="page-loader" hidden aria-hidden="true">
-        <div class="page-loader-bar"></div>
-        <div class="page-loader-pill">
-            <progress class="loading-spinner loading-spinner-sm" aria-label="Loading next page"></progress>
-            <span>Loading&hellip;</span>
-        </div>
-    </div>
-
     <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
     <div class="utility-bar">
@@ -197,9 +160,6 @@
                     <ul class="footer-links">
                         <li>{{ config('company.address') }}</li>
                         <li><strong>Email:</strong> <a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a></li>
-                        @foreach(config('company.directors') as $director)
-                            <li><strong>{{ $director['name'] }}:</strong> <a href="tel:{{ $director['phone_href'] }}">{{ $director['phone'] }}</a></li>
-                        @endforeach
                         <li><strong>Incorporated:</strong> {{ config('company.incorporation_date') }}</li>
                         <li><a href="{{ route('about') }}">Corporate &amp; MCA Credentials</a></li>
                         <li><a href="{{ route('quote.create') }}">Request Proposal / Site Visit</a></li>
@@ -209,7 +169,7 @@
 
             <div class="footer-bottom">
                 <span>&copy; {{ date('Y') }} {{ config('company.legal_name') }}. All rights reserved.</span>
-                <span>Directors: Mrs. Preeti Bhuker (DIN 08761724) &amp; Mr. Sunil Gahlot (DIN 11796179)</span>
+                <span>Directors: Balvinder (DIN 08761724) &amp; Sunil Kumar (DIN 11796179)</span>
             </div>
         </div>
     </footer>

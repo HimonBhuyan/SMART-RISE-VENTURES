@@ -36,7 +36,6 @@
                                 <div class="service-category-label">{{ $director['designation'] }}</div>
                                 <h4 style="font-size:1.15rem;margin-block-end:0.35rem;">{{ $director['name'] }}</h4>
                                 <p style="font-size:0.88rem;color:var(--text-secondary);">
-                                    Phone: <a href="tel:{{ $director['phone_href'] }}"><strong>{{ $director['phone'] }}</strong></a><br>
                                     DIN: <strong>{{ $director['din'] }}</strong><br>
                                     Appointed: {{ $director['appointed'] }}
                                 </p>
@@ -48,8 +47,36 @@
 
             <div class="table-wrap">
                 <table class="data-table">
-                    <caption>Corporate Contact &amp; Service Footprint</caption>
+                    <caption>Ministry of Corporate Affairs (MCA) Registration Profile</caption>
                     <tbody>
+                        <tr>
+                            <th scope="row">Company Legal Name</th>
+                            <td>{{ config('company.legal_name') }}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Corporate Identification Number (CIN)</th>
+                            <td><strong>{{ config('company.cin') }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Registration Number</th>
+                            <td>{{ config('company.registration_number') }}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Registrar of Companies (ROC)</th>
+                            <td>{{ config('company.roc_name') }} ({{ config('company.rd_name') }})</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Date of Incorporation</th>
+                            <td>{{ config('company.incorporation_date') }}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Company Class &amp; Status</th>
+                            <td>{{ config('company.company_class') }} &middot; {{ config('company.company_category') }} ({{ config('company.company_status') }})</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Registered Office Address</th>
+                            <td>{{ config('company.address') }}</td>
+                        </tr>
                         <tr>
                             <th scope="row">Official Email</th>
                             <td><a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a></td>
@@ -58,12 +85,6 @@
                             <th scope="row">Primary Service Footprint</th>
                             <td>{{ config('company.service_region') }}</td>
                         </tr>
-                        @foreach(config('company.directors') as $director)
-                            <tr>
-                                <th scope="row">Phone &mdash; {{ $director['name'] }}</th>
-                                <td><a href="tel:{{ $director['phone_href'] }}"><strong>{{ $director['phone'] }}</strong></a></td>
-                            </tr>
-                        @endforeach
                     </tbody>
                 </table>
             </div>

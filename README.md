@@ -5,7 +5,7 @@ Official corporate website & Operations Portal built with **PHP 8.3 + Laravel 13
 - **Legal Entity:** SMART RISE VENTURES FACILITY MANAGEMENT PRIVATE LIMITED
 - **CIN:** `U43303HR2026PTC147202` (ROC Haryana, Reg. `147202`)
 - **Registered Office:** Ryan Enclave, Bhondsi, Badshahpur, Gurgaon, Haryana – 122102, India
-- **Official Email:** `srv.facility2026@gmail.com`
+- **Official Email:** `info@srvind.in`
 
 ## 9 Core Service Verticals
 
