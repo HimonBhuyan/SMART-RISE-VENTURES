@@ -38,7 +38,7 @@
                 @foreach($company['directors'] as $director)
                     <div class="ops-brief-box" style="margin-block:0;">
                         <strong>{{ $director['name'] }}</strong> &mdash; {{ $director['designation'] }}<br>
-                        <span class="admin-cell-sub">DIN: {{ $director['din'] }} &middot; Appointed: {{ $director['appointed'] }}</span>
+                        <span class="admin-cell-sub">DIN: {{ $director['din'] }}</span>
                     </div>
                 @endforeach
             </div>
