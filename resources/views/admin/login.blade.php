@@ -46,7 +46,7 @@
                                 name="passcode"
                                 required
                                 autocomplete="current-password"
-                                aria-describedby="passcode-hint passcode-toggle-warning"
+                                aria-describedby="passcode-toggle-warning"
                             >
                             <button
                                 type="button"
@@ -60,9 +60,6 @@
                             </button>
                         </div>
                         <span id="passcode-toggle-warning" class="visually-hidden">Activating Show will display the passcode on screen.</span>
-                        <span id="passcode-hint" class="hint">
-                            Default local passcode: <code>SRV@2026</code> (configurable via <code>SRV_ADMIN_PASSCODE</code>)
-                        </span>
                     </div>
 
                     <button type="submit" class="btn btn-navy" style="inline-size:100%;">
