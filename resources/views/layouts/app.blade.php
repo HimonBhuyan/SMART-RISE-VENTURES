@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('company.short_name') . ' | Integrated Facility Management')</title>
     <meta name="description" content="@yield('meta_description', config('company.legal_name') . ' delivers Integrated Facility Management, Housekeeping, Security, Technical Maintenance, Pantry, Front Office, Deep Cleaning, Horticulture & Manpower Solutions across Gurugram & Delhi-NCR.')">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/srv-logo.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="expect" href="#main-content" blocking="render">
     @if(request()->routeIs('home'))
