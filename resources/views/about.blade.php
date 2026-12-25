@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Company & MCA Governance | ' . config('company.short_name'))
+@section('meta_description', 'Learn about Smart Rise Ventures Facility Management Pvt. Ltd. (CIN U43303HR2026PTC147202, ROC Haryana), our Promoter Directors, EPF/ESIC statutory compliance, and PAN India operations.')
+@section('meta_keywords', 'Smart Rise Ventures Facility Management Pvt Ltd, U43303HR2026PTC147202, ROC Haryana Facility Management, Statutory Compliant IFM India, PF ESIC Compliant Facility Partner, Gurugram Facility Management Company')
 
 @section('content')
     <section class="hero" style="padding-block:clamp(2.5rem, 4.5vw, 3.75rem);">

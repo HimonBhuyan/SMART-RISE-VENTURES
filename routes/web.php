@@ -7,9 +7,11 @@ use App\Http\Controllers\AdminSectorController;
 use App\Http\Controllers\AdminServiceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');

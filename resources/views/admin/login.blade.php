@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Operations Portal Sign In | ' . config('company.short_name'))
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="section">

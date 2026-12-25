@@ -3,10 +3,53 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', config('company.short_name') . ' | Integrated Facility Management')</title>
-    <meta name="description" content="@yield('meta_description', config('company.legal_name') . ' delivers Integrated Facility Management, Housekeeping, Security, Technical Maintenance, Pantry, Front Office, Deep Cleaning, Horticulture & Manpower Solutions across Gurugram & Delhi-NCR.')">
+    <title>@yield('title', config('company.short_name') . ' | Integrated Facility Management in Delhi-NCR & PAN India')</title>
+    <meta name="description" content="@yield('meta_description', config('company.legal_name') . ' delivers Integrated Facility Management, Housekeeping, Security, Technical Maintenance, Pantry, Front Office, Deep Cleaning, Horticulture & Manpower Solutions across Gurugram, Delhi-NCR & PAN India.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'Integrated Facility Management, Facility Management Company India, Facility Management Gurugram, IFM Services Delhi NCR, Housekeeping Services, Security Guard Services, Technical Maintenance HVAC MEP, Pantry & Cafeteria Management, Front Office Management, Deep Cleaning Services, Horticulture & Landscaping, Manpower Outsourcing PAN India, Smart Rise Ventures Facility Management')">
+    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
+    <meta name="author" content="{{ config('company.legal_name') }}">
+    <meta name="theme-color" content="#071326">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/srv-logo.png') }}">
+
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:site_name" content="{{ config('company.short_name') }}">
+    <meta property="og:title" content="@yield('title', config('company.short_name') . ' | Integrated Facility Management')">
+    <meta property="og:description" content="@yield('meta_description', config('company.legal_name') . ' delivers Integrated Facility Management, Housekeeping, Security, Technical Maintenance, Pantry, Front Office, Deep Cleaning, Horticulture & Manpower Solutions across Gurugram, Delhi-NCR & PAN India.')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset('images/hero-atrium.jpg'))">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', config('company.short_name') . ' | Integrated Facility Management')">
+    <meta name="twitter:description" content="@yield('meta_description', config('company.legal_name') . ' delivers Integrated Facility Management across Gurugram, Delhi-NCR & PAN India.')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/hero-atrium.jpg'))">
+
+    @php
+        $orgSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'ProfessionalService',
+            'name' => config('company.short_name'),
+            'legalName' => config('company.legal_name'),
+            'url' => url('/'),
+            'logo' => asset('images/srv-logo.png'),
+            'image' => asset('images/hero-atrium.jpg'),
+            'email' => config('company.email'),
+            'telephone' => config('company.phone_href'),
+            'areaServed' => ['Gurugram', 'Delhi-NCR', 'India'],
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => 'Ryan Enclave, Bhondsi, Badshahpur',
+                'addressLocality' => 'Gurugram',
+                'addressRegion' => 'Haryana',
+                'postalCode' => '122102',
+                'addressCountry' => 'IN',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @stack('structured_data')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="expect" href="#main-content" blocking="render">
     @if(request()->routeIs('home'))

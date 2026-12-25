@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /request-quote/confirmation/
+
+Sitemap: https://srvind.in/sitemap.xml

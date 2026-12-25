@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Inquiry Confirmed (' . $inquiry->reference_code . ') | ' . config('company.short_name'))
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="section">

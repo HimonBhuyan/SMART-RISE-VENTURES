@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'All 9 Facility Services | ' . config('company.short_name'))
+@section('title', 'All 9 Facility Management Services | ' . config('company.short_name'))
+@section('meta_description', 'Explore all 9 facility management divisions from Smart Rise Ventures: Integrated Facility Management, Housekeeping, Security, Technical Maintenance, Pantry, Front Office, Deep Cleaning, Horticulture & Manpower Solutions.')
+@section('meta_keywords', 'Facility Management Services India, IFM Divisions, Hard Services MEP HVAC, Soft Services Housekeeping, Security & Access Control, Industrial Manpower Solutions, Commercial Deep Cleaning, Delhi NCR PAN India')
 
 @section('content')
     <section class="hero" style="padding-block:clamp(2.25rem, 4vw, 3.5rem);">

@@ -1,6 +1,25 @@
 @extends('layouts.app')
 
-@section('title', 'SRV Facility Management | Smart Rise Ventures Facility Management Pvt. Ltd.')
+@section('title', 'SRV Facility Management | Integrated Facility Management in Delhi-NCR & PAN India')
+@section('meta_description', 'Smart Rise Ventures Facility Management Pvt. Ltd. (CIN U43303HR2026PTC147202) provides SLA-driven Integrated Facility Management, Housekeeping, Security, MEP Maintenance, Pantry, Front Office, Deep Cleaning, Horticulture & Manpower Solutions across Delhi-NCR & PAN India.')
+@section('meta_keywords', 'Integrated Facility Management India, Facility Management Gurugram, IFM Company Delhi NCR, Corporate Housekeeping Services, Commercial Security Services, HVAC MEP Technical Maintenance, Pantry & Cafeteria Management, Front Office Reception Services, Deep Cleaning Services, Horticulture Landscaping, Compliant Manpower Solutions PAN India')
+
+@push('structured_data')
+    @php
+        $homeSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => config('company.short_name'),
+            'url' => route('home'),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => route('services.index') . '?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($homeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
     <section class="hero hero-home">

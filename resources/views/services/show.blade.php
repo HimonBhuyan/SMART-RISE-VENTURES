@@ -1,7 +1,31 @@
 @extends('layouts.app')
 
-@section('title', $service->title . ' | ' . config('company.short_name'))
+@section('title', $service->title . ' in Delhi-NCR & PAN India | ' . config('company.short_name'))
 @section('meta_description', $service->summary)
+@section('meta_keywords', $service->title . ', ' . $service->category . ', ' . implode(', ', $service->sectors ?? []) . ', Facility Management Gurugram, Delhi-NCR, PAN India, Smart Rise Ventures')
+@if($service->image_path)
+    @section('og_image', asset($service->image_path))
+@endif
+
+@push('structured_data')
+    @php
+        $serviceSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Service',
+            'name' => $service->title,
+            'serviceType' => $service->category,
+            'description' => $service->summary,
+            'provider' => [
+                '@type' => 'Organization',
+                'name' => config('company.legal_name'),
+                'url' => route('home'),
+            ],
+            'areaServed' => ['Gurugram', 'Delhi-NCR', 'India'],
+            'url' => route('services.show', $service->slug),
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($serviceSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
     <section class="hero" style="padding-block:clamp(2.25rem, 4.5vw, 3.75rem);">

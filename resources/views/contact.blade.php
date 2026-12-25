@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Request a Site Survey & Quote | ' . config('company.short_name'))
+@section('meta_description', 'Request a site survey, BOQ, or facility management proposal from Smart Rise Ventures. Contact info@srvind.in or call our Gurugram corporate desk for Delhi-NCR & PAN India service.')
+@section('meta_keywords', 'Request Facility Management Quote, Facility Site Survey Gurugram, IFM Proposal BOQ India, Housekeeping AMC Quote Delhi NCR, Security Manpower Tender Quote, info@srvind.in')
 
 @section('content')
     <section class="hero" style="padding-block:clamp(2.25rem, 4vw, 3.5rem);">
