@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('service_used', 120)->nullable();
             $table->unsignedTinyInteger('rating')->default(5);
             $table->text('comment');
-            $table->boolean('is_approved')->default(true);
+            $table->boolean('is_approved')->default(false);
             $table->timestamps();
         });
     }

@@ -70,6 +70,9 @@ class AppServiceProvider extends ServiceProvider
                 'reviews' => Schema::hasTable('client_reviews')
                     ? ClientReview::count()
                     : 0,
+                'pending_reviews' => Schema::hasTable('client_reviews')
+                    ? ClientReview::where('is_approved', false)->count()
+                    : 0,
             ];
 
             $view->with('adminCounts', $counts);

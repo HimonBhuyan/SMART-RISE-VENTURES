@@ -7,7 +7,7 @@
 @section('content')
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-block-end:1.25rem;">
         <div class="admin-cell-sub" style="font-size:0.9rem;">
-            <strong>{{ $approvedCount }}</strong> published &middot; <strong>{{ $hiddenCount }}</strong> hidden
+            <strong>{{ $approvedCount }}</strong> published &middot; <strong>{{ $hiddenCount }}</strong> pending / hidden
         </div>
         <a href="{{ route('home') }}#client-reviews" target="_blank" rel="noopener" class="btn btn-outline-dark admin-btn-sm">View on Homepage &rarr;</a>
     </div>
@@ -42,7 +42,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" class="status-badge {{ $review->is_approved ? 'status-quoted' : 'status-new' }}" style="border:0;cursor:pointer;">
-                                        {{ $review->is_approved ? 'Published' : 'Hidden' }}
+                                        {{ $review->is_approved ? 'Published (Click to Hide)' : 'Pending (Click to Approve)' }}
                                     </button>
                                 </form>
                             </td>

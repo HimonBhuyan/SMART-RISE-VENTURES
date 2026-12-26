@@ -64,7 +64,11 @@
                 <a href="{{ route('admin.reviews.index') }}" class="admin-nav-link {{ request()->routeIs('admin.reviews.*') ? 'is-active' : '' }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     <span>Client Reviews</span>
-                    <span class="admin-nav-badge">{{ $adminCounts['reviews'] ?? 0 }}</span>
+                    @if(($adminCounts['pending_reviews'] ?? 0) > 0)
+                        <span class="admin-nav-badge is-alert" title="Pending approval">{{ $adminCounts['pending_reviews'] }}</span>
+                    @else
+                        <span class="admin-nav-badge">{{ $adminCounts['reviews'] ?? 0 }}</span>
+                    @endif
                 </a>
 
                 <div class="admin-nav-group-label">Organization</div>

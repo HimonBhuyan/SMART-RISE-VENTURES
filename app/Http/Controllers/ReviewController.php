@@ -29,10 +29,10 @@ class ReviewController extends Controller
             'service_used' => $validated['service_used'] ?? null,
             'rating' => (int) $validated['rating'],
             'comment' => $validated['comment'],
-            'is_approved' => true,
+            'is_approved' => false,
         ]);
 
         return redirect()->to(route('home') . '#client-reviews')
-            ->with('review_status', 'Thank you! Your review has been published.');
+            ->with('review_status', 'Thank you! Your review has been submitted and is pending approval.');
     }
 }
