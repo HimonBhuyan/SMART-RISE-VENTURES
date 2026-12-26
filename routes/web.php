@@ -3,10 +3,12 @@
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminInquiryController;
+use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminSectorController;
 use App\Http\Controllers\AdminServiceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +25,7 @@ Route::get('/contact', [InquiryController::class, 'create'])->name('contact.crea
 Route::get('/request-quote', [InquiryController::class, 'create'])->name('quote.create');
 Route::post('/request-quote', [InquiryController::class, 'store'])->name('quote.store');
 Route::get('/request-quote/confirmation/{referenceCode}', [InquiryController::class, 'confirmation'])->name('contact.confirmation');
+Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AdminInquiryController::class, 'showLogin'])->name('login');
@@ -57,5 +60,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/sectors/{sector}/edit', [AdminSectorController::class, 'edit'])->name('sectors.edit');
         Route::patch('/sectors/{sector}', [AdminSectorController::class, 'update'])->name('sectors.update');
         Route::delete('/sectors/{sector}', [AdminSectorController::class, 'destroy'])->name('sectors.destroy');
+
+        Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+        Route::patch('/reviews/{review}/toggle', [AdminReviewController::class, 'toggleApproval'])->name('reviews.toggle');
+        Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
     });
 });

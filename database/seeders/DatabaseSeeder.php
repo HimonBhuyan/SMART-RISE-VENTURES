@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             ServiceSeeder::class,
             IndustrySectorSeeder::class,
             QuoteInquirySeeder::class,
+            ClientReviewSeeder::class,
         ]);
     }
 }

@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\ClientReview;
 use App\Models\IndustrySector;
 use App\Models\QuoteInquiry;
 use App\Models\Service;
+use Database\Seeders\ClientReviewSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -29,6 +31,19 @@ class AppServiceProvider extends ServiceProvider
             Artisan::call('db:seed', ['--force' => true]);
         }
 
+        if (
+            ! $this->app->runningInConsole() &&
+            (getenv('VERCEL') || isset($_SERVER['VERCEL'])) &&
+            ! Schema::hasTable('client_reviews')
+        ) {
+            try {
+                Artisan::call('migrate', ['--force' => true]);
+                Artisan::call('db:seed', ['--class' => ClientReviewSeeder::class, '--force' => true]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         View::composer('layouts.app', function ($view): void {
             $navServices = Schema::hasTable('services')
                 ? Service::query()->orderBy('order_number')->get(['order_number', 'slug', 'title', 'category'])
@@ -50,6 +65,9 @@ class AppServiceProvider extends ServiceProvider
                     : 0,
                 'sectors' => Schema::hasTable('industry_sectors')
                     ? IndustrySector::count()
+                    : 0,
+                'reviews' => Schema::hasTable('client_reviews')
+                    ? ClientReview::count()
                     : 0,
             ];
 
