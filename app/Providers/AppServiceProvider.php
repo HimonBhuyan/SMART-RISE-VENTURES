@@ -6,7 +6,6 @@ use App\Models\ClientReview;
 use App\Models\IndustrySector;
 use App\Models\QuoteInquiry;
 use App\Models\Service;
-use Database\Seeders\ClientReviewSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -33,12 +32,14 @@ class AppServiceProvider extends ServiceProvider
 
         if (
             ! $this->app->runningInConsole() &&
-            (getenv('VERCEL') || isset($_SERVER['VERCEL'])) &&
-            ! Schema::hasTable('client_reviews')
+            (getenv('VERCEL') || isset($_SERVER['VERCEL']))
         ) {
             try {
-                Artisan::call('migrate', ['--force' => true]);
-                Artisan::call('db:seed', ['--class' => ClientReviewSeeder::class, '--force' => true]);
+                if (! Schema::hasTable('client_reviews')) {
+                    Artisan::call('migrate', ['--force' => true]);
+                } elseif (ClientReview::query()->whereIn('reviewer_name', ['Rajeshwari Verma', 'Ankur Malhotra', 'Vikramaditya Nair'])->exists()) {
+                    Artisan::call('migrate', ['--force' => true]);
+                }
             } catch (\Throwable $e) {
                 report($e);
             }

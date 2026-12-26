@@ -427,116 +427,126 @@
                 </div>
             </div>
 
-            <div class="reviews-layout">
-                <div class="reviews-cards-grid">
-                    @forelse($reviews as $review)
-                        <article class="review-card">
-                            <div class="review-card-top">
-                                <div class="review-stars" aria-label="{{ $review->rating }} out of 5 stars">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <span class="{{ $i <= $review->rating ? 'is-filled' : '' }}" aria-hidden="true">&#9733;</span>
-                                    @endfor
-                                </div>
-                                @if($review->service_used)
-                                    <span class="review-service-tag">{{ $review->service_used }}</span>
-                                @endif
-                            </div>
-
-                            <blockquote class="review-quote">
-                                &ldquo;{{ $review->comment }}&rdquo;
-                            </blockquote>
-
-                            <div class="review-author">
-                                <span class="review-avatar" aria-hidden="true">
-                                    {{ collect(explode(' ', $review->reviewer_name))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode('') }}
-                                </span>
-                                <div>
-                                    <strong>{{ $review->reviewer_name }}</strong>
-                                    @if($review->company_or_role)
-                                        <span>{{ $review->company_or_role }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </article>
-                    @empty
-                        <div class="info-card">
-                            <p style="color:var(--text-secondary);">Be the first client to share your experience with SRV Facility Management.</p>
-                        </div>
-                    @endforelse
-                </div>
-
-                <form action="{{ route('reviews.store') }}" method="POST" class="review-form-card" aria-labelledby="leave-review-heading">
+            <div class="reviews-layout-horizontal">
+                <form action="{{ route('reviews.store') }}" method="POST" class="review-form-card review-form-horizontal" aria-labelledby="leave-review-heading">
                     @csrf
                     <div style="position:absolute;left:-9999px;inline-size:1px;block-size:1px;overflow:hidden;" aria-hidden="true">
                         <label for="review-website-url">Website</label>
                         <input type="text" id="review-website-url" name="website_url" tabindex="-1" autocomplete="off">
                     </div>
 
-                    <span class="eyebrow">Share Your Experience</span>
-                    <h3 id="leave-review-heading" style="margin-block:0.65rem 0.35rem;">Write a Client Review</h3>
-                    <p style="color:var(--text-secondary);font-size:0.88rem;margin-block-end:1rem;">
-                        Worked with our housekeeping, security, MEP, or IFM team? Rate your experience below.
-                    </p>
+                    <div class="review-form-top-row">
+                        <div>
+                            <span class="eyebrow">Share Your Experience</span>
+                            <h3 id="leave-review-heading" style="margin-block:0.45rem 0.15rem;">Write a Client Review</h3>
+                        </div>
+
+                        <div class="review-rating-inline">
+                            <span class="star-picker-label" style="margin-block-end:0;">Your Rating *</span>
+                            <div class="star-picker" role="radiogroup" aria-label="Star rating">
+                                @for($star = 5; $star >= 1; $star--)
+                                    <input
+                                        type="radio"
+                                        id="rating-{{ $star }}"
+                                        name="rating"
+                                        value="{{ $star }}"
+                                        @checked((int) old('rating', 5) === $star)
+                                    >
+                                    <label for="rating-{{ $star }}" title="{{ $star }} stars">&#9733;</label>
+                                @endfor
+                            </div>
+                        </div>
+                    </div>
 
                     @if(session('review_status'))
-                        <div class="alert-banner alert-success" role="status" style="margin-block-end:1rem;">
+                        <div class="alert-banner alert-success" role="status" style="margin-block:0.85rem;">
                             <span role="img" aria-label="Success">&#9989;</span>
                             <span>{{ session('review_status') }}</span>
                         </div>
                     @endif
 
                     @if($errors->review->any())
-                        <div class="alert-banner alert-error" role="alert" style="margin-block-end:1rem;">
+                        <div class="alert-banner alert-error" role="alert" style="margin-block:0.85rem;">
                             <span role="img" aria-label="Error">&#10060;</span>
                             <span>{{ $errors->review->first() }}</span>
                         </div>
                     @endif
 
-                    <div class="field">
-                        <span class="star-picker-label">Your Rating *</span>
-                        <div class="star-picker" role="radiogroup" aria-label="Star rating">
-                            @for($star = 5; $star >= 1; $star--)
-                                <input
-                                    type="radio"
-                                    id="rating-{{ $star }}"
-                                    name="rating"
-                                    value="{{ $star }}"
-                                    @checked((int) old('rating', 5) === $star)
-                                >
-                                <label for="rating-{{ $star }}" title="{{ $star }} stars">&#9733;</label>
-                            @endfor
+                    <div class="review-form-grid-3">
+                        <div class="field" style="margin-block-end:0;">
+                            <label for="reviewer_name">Your Name *</label>
+                            <input type="text" id="reviewer_name" name="reviewer_name" value="{{ old('reviewer_name') }}" placeholder="e.g. Rohit Sharma" required>
+                        </div>
+
+                        <div class="field" style="margin-block-end:0;">
+                            <label for="company_or_role">Company / RWA / Designation</label>
+                            <input type="text" id="company_or_role" name="company_or_role" value="{{ old('company_or_role') }}" placeholder="e.g. Admin Head, DLF Corporate Greens">
+                        </div>
+
+                        <div class="field" style="margin-block-end:0;">
+                            <label for="service_used">Service Vertical</label>
+                            <select id="service_used" name="service_used">
+                                <option value="">Select a service (optional)</option>
+                                @foreach($services as $svc)
+                                    <option value="{{ $svc->title }}" @selected(old('service_used') === $svc->title)>{{ $svc->title }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
 
-                    <div class="field">
-                        <label for="reviewer_name">Your Name *</label>
-                        <input type="text" id="reviewer_name" name="reviewer_name" value="{{ old('reviewer_name') }}" placeholder="e.g. Rohit Sharma" required>
-                    </div>
+                    <div class="review-form-bottom-row">
+                        <div class="field" style="margin-block-end:0;flex:1;">
+                            <label for="review_comment">Your Review *</label>
+                            <input
+                                type="text"
+                                id="review_comment"
+                                name="comment"
+                                value="{{ old('comment') }}"
+                                placeholder="Share how our team performed on site..."
+                                required
+                            >
+                        </div>
 
-                    <div class="field">
-                        <label for="company_or_role">Company / RWA / Designation</label>
-                        <input type="text" id="company_or_role" name="company_or_role" value="{{ old('company_or_role') }}" placeholder="e.g. Admin Head, DLF Corporate Greens">
+                        <button type="submit" class="btn btn-navy review-submit-btn">
+                            Submit Review
+                        </button>
                     </div>
-
-                    <div class="field">
-                        <label for="service_used">Service Vertical</label>
-                        <select id="service_used" name="service_used">
-                            <option value="">Select a service (optional)</option>
-                            @foreach($services as $svc)
-                                <option value="{{ $svc->title }}" @selected(old('service_used') === $svc->title)>{{ $svc->title }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="field">
-                        <label for="review_comment">Your Review *</label>
-                        <textarea id="review_comment" name="comment" rows="3" placeholder="Share how our team performed on site..." required>{{ old('comment') }}</textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-navy" style="inline-size:100%;">
-                        Submit Review
-                    </button>
                 </form>
+
+                @if($reviews->isNotEmpty())
+                    <div class="reviews-cards-grid">
+                        @foreach($reviews as $review)
+                            <article class="review-card">
+                                <div class="review-card-top">
+                                    <div class="review-stars" aria-label="{{ $review->rating }} out of 5 stars">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <span class="{{ $i <= $review->rating ? 'is-filled' : '' }}" aria-hidden="true">&#9733;</span>
+                                        @endfor
+                                    </div>
+                                    @if($review->service_used)
+                                        <span class="review-service-tag">{{ $review->service_used }}</span>
+                                    @endif
+                                </div>
+
+                                <blockquote class="review-quote">
+                                    &ldquo;{{ $review->comment }}&rdquo;
+                                </blockquote>
+
+                                <div class="review-author">
+                                    <span class="review-avatar" aria-hidden="true">
+                                        {{ collect(explode(' ', $review->reviewer_name))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode('') }}
+                                    </span>
+                                    <div>
+                                        <strong>{{ $review->reviewer_name }}</strong>
+                                        @if($review->company_or_role)
+                                            <span>{{ $review->company_or_role }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
     </section>
