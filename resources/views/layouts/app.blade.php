@@ -10,8 +10,11 @@
     <meta name="author" content="{{ config('company.legal_name') }}">
     <meta name="theme-color" content="#071326">
     <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/srv-logo.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
 
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:locale" content="en_IN">
